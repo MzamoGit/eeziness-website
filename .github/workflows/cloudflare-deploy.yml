@@ -1,0 +1,48 @@
+name: Deploy EeziManOS to Cloudflare
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cloudflare-deploy.yml'
+      - '.github/cloudflare-release'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eezimanos-cloudflare
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build allowlisted public assets
+        run: |
+          node --check cloudflare-build.mjs
+          node cloudflare-build.mjs
+          test -f cloudflare-dist/index.html
+          test -f cloudflare-dist/_redirects
+          test -f cloudflare-dist/privacy.html
+          test ! -e cloudflare-dist/supabase
+      - name: Install pinned Wrangler
+        run: |
+          node --version
+          npm install --prefix "$RUNNER_TEMP/eezi-wrangler" --no-audit --no-fund wrangler@4.170.0
+      - name: Deploy only to the selected account
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: '46c83d5a7ce22c4674e76d6b28de9c0b'
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          [[ "$CLOUDFLARE_ACCOUNT_ID" =~ ^[a-fA-F0-9]{32}$ ]] || { echo "Invalid Cloudflare account ID"; exit 1; }
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "Missing repository deployment secret"; exit 1; }
+          "$RUNNER_TEMP/eezi-wrangler/node_modules/.bin/wrangler" deploy
