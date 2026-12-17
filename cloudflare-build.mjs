@@ -37,7 +37,8 @@ const installs={
   eezifinance:"https://eezifinance.mzamok.workers.dev/install.html",
   eezifund:"https://eezifund-platform.mzamok.workers.dev/install.html",
   eezicomply:"https://eezicomply.mzamok.workers.dev/install.html",
-  eezinpo:"https://eezinpo-pilot.mzamok.workers.dev/install.html"
+  eezinpo:"https://eezinpo-pilot.mzamok.workers.dev/install.html",
+  eezinotes:"https://eezinotes-pilot.mzamok.workers.dev/?install=1"
 };
 const redirects=[];
 for(const [key,target] of Object.entries(destinations)){
