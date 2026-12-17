@@ -1,0 +1,24 @@
+name: EeziNotes install page validation
+on:
+  push:
+    branches: [sprint/eezinotes-install]
+  pull_request:
+    paths:
+      - 'eezinotes/**'
+      - 'cloudflare-build.mjs'
+      - 'tests/eezinotes-install*'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node tests/eezinotes-install.mjs && node cloudflare-build.mjs
+      - run: npm install --no-save --package-lock=false playwright@1.62.1 && npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8768 --directory cloudflare-dist >/tmp/eezinotes-install.log 2>&1 &
+          node tests/eezinotes-install.browser.mjs
