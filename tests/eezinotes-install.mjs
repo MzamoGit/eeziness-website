@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {renderEeziNotesInstall} from '../eezinotes/install-page.mjs';
+const draft=renderEeziNotesInstall({status:'pending'});
+assert.match(draft,/public Android download is not available yet/);
+assert.doesNotMatch(draft,/download>Download EeziNotes/);
+assert.throws(()=>renderEeziNotesInstall({status:'released',url:'https://example.com/debug.apk',version:'1.0.0',sha256:'a'.repeat(64)}));
+assert.throws(()=>renderEeziNotesInstall({status:'released',url:'https://www.eeziness.co.za/downloads/EeziNotes-1.0.0.apk',version:'1.0.0',sha256:'bad'}));
+const released=renderEeziNotesInstall({status:'released',url:'https://www.eeziness.co.za/downloads/EeziNotes-1.0.0.apk',version:'1.0.0',sha256:'a'.repeat(64)});
+assert.match(released,/download>Download EeziNotes for Android/);
+assert.match(released,/EeziNotes-1.0.0.apk/);
+console.log('Install page release gates passed');

@@ -1,5 +1,7 @@
 import {rmSync,mkdirSync,copyFileSync,readFileSync,writeFileSync} from "node:fs";
 import {dirname,join} from "node:path";
+import {createHash} from "node:crypto";
+import {renderEeziNotesInstall} from "./eezinotes/install-page.mjs";
 const files=[
   "admin/traffic-dashboard.js",
   "admin/traffic.css",
@@ -39,6 +41,18 @@ const installs={
   eezicomply:"https://eezicomply.mzamok.workers.dev/install.html",
   eezinpo:"https://eezinpo-pilot.mzamok.workers.dev/install.html"
 };
+mkdirSync(join(out,"install/eezinotes"),{recursive:true});
+const notesRelease=JSON.parse(readFileSync("eezinotes/android-release.json","utf8"));
+const notesInstallPage=renderEeziNotesInstall(notesRelease);
+if(notesRelease.status==="released"){
+  const file="downloads/EeziNotes-"+notesRelease.version+".apk";
+  if(notesRelease.url!=="https://www.eeziness.co.za/"+file)throw new Error("EeziNotes release URL/version mismatch");
+  const bytes=readFileSync(file);
+  if(createHash("sha256").update(bytes).digest("hex")!==notesRelease.sha256)throw new Error("EeziNotes APK checksum mismatch");
+  mkdirSync(join(out,"downloads"),{recursive:true});
+  copyFileSync(file,join(out,file));
+}
+writeFileSync(join(out,"install/eezinotes/index.html"),notesInstallPage);
 const redirects=[];
 for(const [key,target] of Object.entries(destinations)){
   redirects.push("/"+key+" "+target+" 302","/"+key+"/ "+target+" 302");
