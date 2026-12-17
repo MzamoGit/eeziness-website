@@ -613,3 +613,7 @@ h3{letter-spacing:-.025em}
   color:#2fa66a!important;
   font-weight:800!important;
 }
+
+/* EeziNotes uses its existing product identity. */
+.accent-notes{--accent:#2f806b}
+.name-notes{--name-accent:#2f806b}

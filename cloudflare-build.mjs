@@ -30,7 +30,8 @@ const destinations={
   eezifinance:"https://eezifinance.mzamok.workers.dev/signup",
   eezifund:"https://eezifund-platform.mzamok.workers.dev/",
   eezicomply:"https://eezicomply.mzamok.workers.dev/",
-  eezinpo:"https://eezinpo-pilot.mzamok.workers.dev/"
+  eezinpo:"https://eezinpo-pilot.mzamok.workers.dev/",
+  eezinotes:"https://eezinotes-pilot.mzamok.workers.dev/"
 };
 const installs={
   eezifinance:"https://eezifinance.mzamok.workers.dev/install.html",
